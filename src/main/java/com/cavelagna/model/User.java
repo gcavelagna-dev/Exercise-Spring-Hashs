@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Objects;
 
 @Entity
 @Table(name = "users")
@@ -31,8 +32,34 @@ public class User {
         setEmail(email);
     }
 
+    public int compareWageTo(User other){
+        Objects.requireNonNull(other, "Target user cannot be null");
+        if (this.wage == null && other.wage == null){
+            return 0;
+        }
+        if (this.wage == null){
+            return -1;
+        }
+        if (other.wage == null){
+            return 1;
+        }
+        return this.wage.compareTo(other.wage);
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (object == null || getClass() != object.getClass()) return false;
+        User user = (User) object;
+        return Objects.equals(id, user.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
+
     public void setName(String name) {
-        if (name.isBlank()) {
+        if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Error: The name cannot be empty.");
         }
         if (!name.trim().equals(name)) {
@@ -42,7 +69,7 @@ public class User {
     }
 
     public void setEmail(String email) {
-        if (email.isBlank()) {
+        if (email == null || email.isBlank()) {
             throw new IllegalArgumentException("Error: The email cannot be empty.");
         }
         if (!email.trim().equals(email)) {
@@ -53,11 +80,9 @@ public class User {
 
     public void setWage(BigDecimal wage) {
         if (wage == null || wage.compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalArgumentException("Error: The salary cannot be zero or negative.");
+            throw new IllegalArgumentException("Error: The salary cannot be negative.");
         }
-        if (wage != null) {
-            this.wage = wage.setScale(2, RoundingMode.HALF_EVEN);
-        }
+        this.wage = wage.setScale(2, RoundingMode.HALF_EVEN);
     }
 
     public String getEmail() {
