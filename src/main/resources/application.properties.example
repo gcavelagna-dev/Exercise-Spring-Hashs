@@ -1,0 +1,9 @@
+spring.application.name=my-service
+server.port=8080
+
+spring.datasource.url=jdbc:postgresql://localhost:5432/bd
+spring.datasource.username=username
+spring.datasource.password=password
+spring.jpa.hibernate.ddl-auto=update
+
+logging.level.root=INFO
