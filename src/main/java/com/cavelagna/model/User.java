@@ -2,6 +2,7 @@ package com.cavelagna.model;
 
 
 import jakarta.persistence.*;
+import lombok.Getter;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -9,6 +10,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "users")
+@Getter
 public class User {
 
     @Id
@@ -24,7 +26,8 @@ public class User {
     @Column(nullable = false, unique = true, length = 150)
     private String email;
 
-    protected User(){}
+    protected User() {
+    }
 
     public User(BigDecimal wage, String name, String email) {
         setWage(wage);
@@ -32,15 +35,15 @@ public class User {
         setEmail(email);
     }
 
-    public int compareWageTo(User other){
+    public int compareWageTo(User other) {
         Objects.requireNonNull(other, "Target user cannot be null");
-        if (this.wage == null && other.wage == null){
+        if (this.wage == null && other.wage == null) {
             return 0;
         }
-        if (this.wage == null){
+        if (this.wage == null) {
             return -1;
         }
-        if (other.wage == null){
+        if (other.wage == null) {
             return 1;
         }
         return this.wage.compareTo(other.wage);
@@ -75,7 +78,10 @@ public class User {
         if (!email.trim().equals(email)) {
             throw new IllegalArgumentException("Error: The email cannot have spaces at the beginning or at the end.");
         }
-        this.email = email;
+        if (!email.matches("(?i)^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$")){
+            throw new IllegalArgumentException("Error: Invalid email format.");
+        }
+        this.email = email.toLowerCase();
     }
 
     public void setWage(BigDecimal wage) {
@@ -85,19 +91,4 @@ public class User {
         this.wage = wage.setScale(2, RoundingMode.HALF_EVEN);
     }
 
-    public String getEmail() {
-        return email;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public BigDecimal getWage() {
-        return wage;
-    }
-
-    public Long getId() {
-        return id;
-    }
 }
