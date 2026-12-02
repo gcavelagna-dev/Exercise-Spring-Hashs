@@ -9,7 +9,8 @@ import java.math.RoundingMode;
 import java.util.Objects;
 
 @Entity
-@Table(name = "users")
+@Table(name = "users",
+        uniqueConstraints = @UniqueConstraint(name = "uk_users_email", columnNames = "email"))
 @Getter
 public class User {
 
