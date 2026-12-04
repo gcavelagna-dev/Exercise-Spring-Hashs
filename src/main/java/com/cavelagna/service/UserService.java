@@ -1,11 +1,15 @@
 package com.cavelagna.service;
 
+import com.cavelagna.exception.DuplicateResourceException;
+import com.cavelagna.exception.InvalidArgumentException;
+import com.cavelagna.exception.ResourceNotFoundException;
 import com.cavelagna.model.User;
 import com.cavelagna.repository.UserRepository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 
 @Service
@@ -25,8 +29,9 @@ public class UserService {
         String normalizedEmail = user.getEmail().trim().toLowerCase();
         user.setEmail(normalizedEmail);
         if (userRepository.existsByEmail(normalizedEmail)) {
-            throw new IllegalArgumentException("Error: Email already in use.");
+            throw new DuplicateResourceException("Error: Email already in use: " + normalizedEmail);
         }
+        user.setEmail(normalizedEmail);
         return userRepository.save(user);
     }
 
@@ -40,7 +45,7 @@ public class UserService {
         if (id == null || id <= 0) {
             throw new IllegalArgumentException("Error: Invalid user ID.");
         }
-        return userRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Error: User not found with id \" + id"));
+        return userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Error: User not found with id " + id));
     }
 
     @Transactional
@@ -49,8 +54,11 @@ public class UserService {
             throw new IllegalArgumentException("Error: Updated user data cannot be null.");
         }
 
-        User existingUser = findUserById(id);
+        if (updateData.getEmail() == null || updateData.getEmail().isBlank()){
+            throw new InvalidArgumentException("Email cannot be blank.");
+        }
 
+        User existingUser = findUserById(id);
         String normalizedEmail = updateData.getEmail().trim().toLowerCase();
 
         if (!existingUser.getEmail().equals(normalizedEmail) && userRepository.existsByEmail(normalizedEmail)) {
@@ -70,10 +78,11 @@ public class UserService {
             throw new IllegalArgumentException("Error: Raise percentage must be greater than zero.");
         }
         User user = findUserById(id);
-        BigDecimal multiplier = BigDecimal.ONE.add(percentage.divide(BigDecimal.valueOf(100)));
-        BigDecimal newWage = percentage.multiply(multiplier);
-        user.setWage(newWage);
+        BigDecimal currentWage = user.getWage() != null ? user.getWage() : BigDecimal.ZERO;
+        BigDecimal multiplier = BigDecimal.ONE.add(percentage.divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP));
+        BigDecimal newWage = currentWage.multiply(multiplier).setScale(2, RoundingMode.HALF_UP);
 
+        user.setWage(newWage);
         return userRepository.save(user);
     }
 
