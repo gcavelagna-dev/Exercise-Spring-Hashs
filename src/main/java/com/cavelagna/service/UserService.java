@@ -54,7 +54,7 @@ public class UserService {
             throw new IllegalArgumentException("Error: Updated user data cannot be null.");
         }
 
-        if (updateData.getEmail() == null || updateData.getEmail().isBlank()){
+        if (updateData.getEmail() == null || updateData.getEmail().isBlank()) {
             throw new InvalidArgumentException("Email cannot be blank.");
         }
 

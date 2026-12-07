@@ -1,7 +1,9 @@
 package com.cavelagna.controller;
 
+import com.cavelagna.dto.UserRequest;
 import com.cavelagna.model.User;
 import com.cavelagna.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,8 +22,8 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<User> createUser(@RequestBody User user) {
-        User created = userService.createUser(user);
+    public ResponseEntity<User> createUser(@Valid @RequestBody UserRequest userRequest) {
+        User created = userService.createUser(toEntity(userRequest));
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
@@ -36,21 +38,29 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<User> updateUser(@PathVariable Long id, @RequestBody User user){
-        User updated = userService.updateUser(id, user);
+    public ResponseEntity<User> updateUser(@PathVariable Long id, @Valid @RequestBody UserRequest userRequest) {
+        User updated = userService.updateUser(id, toEntity(userRequest));
         return ResponseEntity.ok(updated);
     }
 
     @PatchMapping("/{id}/wage-raise")
-    public ResponseEntity<User> applyWageRaise(@PathVariable Long id, @RequestParam BigDecimal percentage){
+    public ResponseEntity<User> applyWageRaise(@PathVariable Long id, @RequestParam BigDecimal percentage) {
         User updated = userService.applyWageRaise(id, percentage);
         return ResponseEntity.ok(updated);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<User> deleteUser(@PathVariable Long id){
+    public ResponseEntity<User> deleteUser(@PathVariable Long id) {
         userService.deleteUser(id);
         return ResponseEntity.noContent().build();
+    }
+
+    private User toEntity(UserRequest userRequest){
+        return new User(
+                userRequest.wage(),
+                userRequest.name().trim(),
+                userRequest.email().trim().toLowerCase()
+        );
     }
 
 }

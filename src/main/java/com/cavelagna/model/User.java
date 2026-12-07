@@ -1,6 +1,5 @@
 package com.cavelagna.model;
 
-
 import jakarta.persistence.*;
 import lombok.Getter;
 
