@@ -1,9 +1,6 @@
 package com.cavelagna.dto;
 
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
 
@@ -15,6 +12,7 @@ public record UserRequest(
         @Email(message = "Email must be valid")
         String email,
 
+        @Positive
         @NotNull(message = "Wage is required")
         @DecimalMin(value = "0.0", inclusive = true, message = "Wage cannot be negative")
         BigDecimal wage

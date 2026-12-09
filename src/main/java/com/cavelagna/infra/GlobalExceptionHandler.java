@@ -4,21 +4,20 @@ import com.cavelagna.exception.BusinessException;
 import com.cavelagna.exception.DuplicateResourceException;
 import com.cavelagna.exception.InvalidArgumentException;
 import com.cavelagna.exception.ResourceNotFoundException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.stream.Collectors;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-
-    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<GlobalErrorMessage> handleResourceNotFound(ResourceNotFoundException e){
@@ -56,6 +55,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<GlobalErrorMessage> handleException(Exception e){
         log.error("Unexpected error.", e);
         return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR,"Unexpected internal server error");
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<GlobalErrorMessage> handleUnreadableMessage(HttpMessageNotReadableException e){
+        return buildResponse(HttpStatus.BAD_REQUEST, "Malformed JSON or invalid field type in request body");
     }
 
     private ResponseEntity<GlobalErrorMessage> buildResponse(HttpStatus status, String message){
