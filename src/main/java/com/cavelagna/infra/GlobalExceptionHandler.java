@@ -13,6 +13,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -41,8 +42,14 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<GlobalErrorMessage> handleDataIntegrity(DataIntegrityViolationException e){
-        log.warn("Data integrity violation: {}", e.getMostSpecificCause().getMessage());
-        return buildResponse(HttpStatus.CONFLICT, "Data integrity violation");
+        String rootMessage = e.getMostSpecificCause().getMessage();
+        log.warn("Data integrity violation: {}", rootMessage);
+
+        String message = "Data integrity violation.";
+        if (rootMessage != null && rootMessage.toLowerCase().contains("uk_users_email")){
+            message = "Email already in use.";
+        }
+        return buildResponse(HttpStatus.CONFLICT, message);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -54,12 +61,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<GlobalErrorMessage> handleException(Exception e){
         log.error("Unexpected error.", e);
-        return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR,"Unexpected internal server error");
+        return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR,"Unexpected internal server error.");
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<GlobalErrorMessage> handleUnreadableMessage(HttpMessageNotReadableException e){
-        return buildResponse(HttpStatus.BAD_REQUEST, "Malformed JSON or invalid field type in request body");
+        return buildResponse(HttpStatus.BAD_REQUEST, "Malformed JSON or invalid field type in request body.");
     }
 
     private ResponseEntity<GlobalErrorMessage> buildResponse(HttpStatus status, String message){
