@@ -1,5 +1,7 @@
 package com.cavelagna.model;
 
+import com.cavelagna.exception.InvalidArgumentException;
+import com.cavelagna.util.TextUtil;
 import jakarta.persistence.*;
 import lombok.Getter;
 
@@ -65,7 +67,7 @@ public class User {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Error: The name cannot be empty.");
         }
-        if (!name.trim().equals(name)) {
+        if (TextUtil.hasOutSpaces(name)) {
             throw new IllegalArgumentException("Error: The name cannot have spaces at the beginning or at the end.");
         }
         this.name = name;
@@ -75,13 +77,13 @@ public class User {
         if (email == null || email.isBlank()) {
             throw new IllegalArgumentException("Error: The email cannot be empty.");
         }
-        if (!email.trim().equals(email)) {
+        if (TextUtil.hasOutSpaces(email)) {
             throw new IllegalArgumentException("Error: The email cannot have spaces at the beginning or at the end.");
         }
         if (!email.matches("(?i)^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$")){
             throw new IllegalArgumentException("Error: Invalid email format.");
         }
-        this.email = email.toLowerCase();
+        this.email = TextUtil.normalizeEmail(email);
     }
 
     public void setWage(BigDecimal wage) {
@@ -89,6 +91,18 @@ public class User {
             throw new IllegalArgumentException("Error: The salary cannot be negative.");
         }
         this.wage = wage.setScale(2, RoundingMode.HALF_EVEN);
+    }
+
+    public void increaseWage(BigDecimal percentage){
+        if (percentage == null || percentage.compareTo(BigDecimal.ZERO) < 0){
+            throw new InvalidArgumentException("Error: Raise percentage must be greater than zero.");
+        }
+        BigDecimal currentWage = this.wage != null ? this.wage : BigDecimal.ZERO;
+        BigDecimal multiplier = BigDecimal.ONE.add(percentage.divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP));
+        BigDecimal newWage = currentWage.multiply(multiplier).setScale(2, RoundingMode.HALF_UP);
+
+        setWage(newWage);
+
     }
 
 }
