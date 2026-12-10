@@ -5,6 +5,8 @@ import com.cavelagna.dto.UserResponse;
 import com.cavelagna.entity.User;
 import com.cavelagna.service.UserService;
 import com.cavelagna.util.TextUtil;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import org.springframework.data.domain.Page;
@@ -29,6 +31,10 @@ public class UserController {
         this.userService = userService;
     }
 
+    @Operation(summary = "Create a new user", description = "Creates a user with normalized email and returns HTTP 201 with the Location header.")
+    @ApiResponse(responseCode = "201", description = "User created successfully.")
+    @ApiResponse(responseCode = "400", description = "Invalid input or validation error.")
+    @ApiResponse(responseCode = "409", description = "Email already in use.")
     @PostMapping
     public ResponseEntity<UserResponse> createUser(@Valid @RequestBody UserRequest userRequest) {
         User created = userService.createUser(toEntity(userRequest));

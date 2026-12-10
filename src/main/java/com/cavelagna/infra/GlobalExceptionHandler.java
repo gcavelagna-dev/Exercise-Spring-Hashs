@@ -12,6 +12,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.stream.Collectors;
 
@@ -66,6 +67,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<GlobalErrorMessage> handleUnreadableMessage(HttpMessageNotReadableException e){
         return buildResponse(HttpStatus.BAD_REQUEST, "Malformed JSON or invalid field type in request body.");
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<GlobalErrorMessage> handleNoResourceFound(NoResourceFoundException e){
+        return buildResponse(HttpStatus.NOT_FOUND, "Resource not foud.");
     }
 
     private ResponseEntity<GlobalErrorMessage> buildResponse(HttpStatus status, String message){
