@@ -2,7 +2,7 @@ package com.cavelagna.controller;
 
 import com.cavelagna.dto.UserRequest;
 import com.cavelagna.dto.UserResponse;
-import com.cavelagna.model.User;
+import com.cavelagna.entity.User;
 import com.cavelagna.service.UserService;
 import com.cavelagna.util.TextUtil;
 import jakarta.validation.Valid;

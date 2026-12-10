@@ -1,4 +1,4 @@
-package com.cavelagna.model;
+package com.cavelagna.entity;
 
 import com.cavelagna.exception.InvalidArgumentException;
 import com.cavelagna.util.TextUtil;

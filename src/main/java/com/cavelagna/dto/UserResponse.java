@@ -1,6 +1,6 @@
 package com.cavelagna.dto;
 
-import com.cavelagna.model.User;
+import com.cavelagna.entity.User;
 
 import java.math.BigDecimal;
 

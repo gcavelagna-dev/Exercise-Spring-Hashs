@@ -1,7 +1,7 @@
 package com.cavelagna.service;
 
 import com.cavelagna.exception.ResourceNotFoundException;
-import com.cavelagna.model.User;
+import com.cavelagna.entity.User;
 import com.cavelagna.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

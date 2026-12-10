@@ -3,7 +3,7 @@ package com.cavelagna.service;
 import com.cavelagna.exception.DuplicateResourceException;
 import com.cavelagna.exception.InvalidArgumentException;
 import com.cavelagna.exception.ResourceNotFoundException;
-import com.cavelagna.model.User;
+import com.cavelagna.entity.User;
 import com.cavelagna.repository.UserRepository;
 import com.cavelagna.util.TextUtil;
 import org.springframework.data.domain.Page;
