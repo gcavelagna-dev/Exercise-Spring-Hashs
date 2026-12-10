@@ -1,20 +1,23 @@
 package com.cavelagna.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
 
 public record UserRequest(
-        @NotBlank(message = "Name is required")
+        @Schema(description = "Full name of the user", example = "Ana Clara")
+        @NotBlank(message = "Name is required.")
         String name,
 
-        @NotBlank(message = "Email is required")
-        @Email(message = "Email must be valid")
+        @Schema(description = "Unique email address", example = "ana.clara@email.com")
+        @NotBlank(message = "Email is required.")
+        @Email(message = "Email must be valid.")
         String email,
 
-        @Positive
-        @NotNull(message = "Wage is required")
-        @DecimalMin(value = "0.0", inclusive = true, message = "Wage cannot be negative")
+        @Schema(description = "Current salary", example = "3500.00")
+        @Positive(message = "Wage must be greater than zero.")
+        @NotNull(message = "Wage is required.")
         BigDecimal wage
 
 ) {
